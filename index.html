@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RO/ARO Computer Quiz by Anurag</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* --- Header Styling --- */
+        header {
+            background-color: #87CEEB; /* Sky Blue */
+            color: #000;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .marquee-container {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .marquee-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 20s linear infinite; /* Slower speed */
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #004d40;
+            direction: ltr; /* Text moves Right to Left visually via animation */
+        }
+
+        @keyframes marquee {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+
+        /* --- Main Container --- */
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #333;
+            border-bottom: 2px solid #87CEEB;
+            padding-bottom: 10px;
+        }
+
+        /* --- Study Section (Scrollable) --- */
+        .study-section {
+            margin-bottom: 30px;
+        }
+        
+        .scroll-box {
+            height: 400px;
+            overflow-y: scroll;
+            border: 1px solid #ccc;
+            padding: 10px;
+            background: #fafafa;
+            border-radius: 5px;
+        }
+
+        /* Custom Scrollbar for look */
+        .scroll-box::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scroll-box::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .scroll-box::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+
+        .qa-box {
+            background: #fff;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 5px solid #2196F3;
+            border-bottom: 1px solid #eee;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .qa-num {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+
+        /* --- Quiz Menu --- */
+        .quiz-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .quiz-btn {
+            padding: 10px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .quiz-btn:hover {
+            background-color: #0b7dda;
+        }
+        .quiz-btn.active {
+            background-color: #004ba0;
+            border: 2px solid #000;
+        }
+
+        /* --- Quiz Interface --- */
+        #quiz-container {
+            display: none;
+            border: 2px solid #87CEEB;
+            padding: 20px;
+            border-radius: 8px;
+            position: relative;
+            background: #fff;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: #f9f9f9;
+            text-align: left;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .option-btn:hover {
+            background-color: #e3f2fd;
+            border-color: #2196F3;
+        }
+        
+        .correct-btn {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+        }
+        
+        .wrong-btn {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+        }
+
+        /* --- Explanation Box --- */
+        .explanation-box {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            color: #856404;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .next-btn {
+            padding: 10px 25px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none;
+            font-size: 1rem;
+        }
+
+        .score-board {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #2196F3;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            padding: 15px;
+            margin-top: 40px;
+            font-size: 1rem;
+            border-top: 4px solid #87CEEB;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="marquee-container">
+            <div class="marquee-text">
+                RO/ARO Computer Question Bank & Quiz Series | 50+ Topics Explored | Created for Exam Success
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div class="study-section">
+            <h2>50 महत्वपूर्ण कंप्यूटर तथ्य जो विभिन्न परीक्षाओं में पूछे गये हैं । सूर्य   (विस्तृत व्याख्या)</h2>
+            <p style="text-align:center; font-size:0.9rem; color:#666;">(नीचे स्क्रॉल करके सभी 50 टॉपिक्स पढ़ें)</p>
+            
+            <div class="scroll-box" id="study-content">
+                </div>
+        </div>
+
+        <h2>कंप्यूटर क्विज़ (Computer Quiz Series)</h2>
+        <p>सही उत्तर पर +2 अंक। गलत उत्तर पर विस्तृत व्याख्या मिलेगी।</p>
+        
+        <div class="quiz-menu" id="quizMenu">
+            </div>
+
+        <div id="quiz-container">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px; color:#666; font-size:0.9rem;">
+                <span id="quiz-title">Quiz 1</span>
+                <span id="question-count">Question 1/5</span>
+            </div>
+            
+            <div class="question-text" id="question">Loading...</div>
+            
+            <div class="options-container" id="options">
+                </div>
+
+            <div class="explanation-box" id="explanation">
+                <strong>💡 व्याख्या:</strong> <span id="explanation-text"></span>
+            </div>
+
+            <div class="controls">
+                <div class="score-board">Score: <span id="score">0</span> / 10</div>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question &rarr;</button>
+            </div>
+            
+            <div id="result-area" style="display:none; text-align:center; margin-top:20px;">
+                <h3 id="final-score"></h3>
+                <p id="feedback-msg"></p>
+                <button onclick="resetToMenu()" class="quiz-btn">Back to Menu</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        Content Writer name: <strong>Anurag</strong>
+    </footer>
+
+    <script>
+        // --- 1. POPULATE STUDY MATERIAL (50 TOPICS) ---
+        const studyTopics = [
+            { t: "कंप्यूटर का जनक", d: "चार्ल्स बैबेज (Charles Babbage) को कंप्यूटर का जनक कहा जाता है क्योंकि उन्होंने 'Analytical Engine' की रूपरेखा तैयार की थी, जो आधुनिक कंप्यूटर का आधार बना।" },
+            { t: "CPU (Central Processing Unit)", d: "इसे कंप्यूटर का मस्तिष्क कहते हैं। यह सभी गणनाएं करता है और कंप्यूटर के अन्य भागों (इनपुट/आउटपुट) को नियंत्रित करता है। इसमें ALU, CU और Registers होते हैं।" },
+            { t: "RAM (Random Access Memory)", d: "यह अस्थायी (Volatile) मेमोरी है। कंप्यूटर बंद होने पर इसका डेटा मिट जाता है। यह वर्तमान में चल रहे प्रोग्राम्स का डेटा स्टोर करती है।" },
+            { t: "ROM (Read Only Memory)", d: "यह स्थायी (Non-volatile) मेमोरी है। इसमें बूटिंग निर्देश (BIOS) स्टोर होते हैं जो कंप्यूटर चालू करने में मदद करते हैं।" },
+            { t: "Operating System (OS)", d: "यह सिस्टम सॉफ्टवेयर है जो यूजर और हार्डवेयर के बीच इंटरफेस का काम करता है। उदा: Windows, Linux, Android, iOS." },
+            { t: "Compiler (कम्पाइलर)", d: "यह हाई-लेवल लैंग्वेज में लिखे पूरे प्रोग्राम को एक बार में मशीन लैंग्वेज (0 और 1) में अनुवादित करता है। यह तेज होता है।" },
+            { t: "Interpreter (इंटरप्रेटर)", d: "यह प्रोग्राम को लाइन-दर-लाइन (Line by Line) मशीन कोड में बदलता है। डीबगिंग (गलती खोजना) इसमें आसान होता है, लेकिन यह धीमा होता है।" },
+            { t: "Bit & Byte", d: "बिट (0 या 1) कंप्यूटर की सबसे छोटी इकाई है। 8 बिट मिलकर 1 बाइट (Byte) बनाते हैं। 1024 बाइट = 1 KB होता है।" },
+            { t: "Cache Memory", d: "यह CPU और RAM के बीच की एक बहुत तेज़ मेमोरी है। यह बार-बार उपयोग होने वाले डेटा को स्टोर करती है ताकि प्रोसेसिंग स्पीड बढ़ सके।" },
+            { t: "Motherboard", d: "यह कंप्यूटर का मुख्य सर्किट बोर्ड है। CPU, RAM, हार्ड ड्राइव और अन्य सभी डिवाइस इसी से जुड़े होते हैं।" },
+            { t: "BIOS (Basic Input Output System)", d: "यह एक फर्मवेयर है जो कंप्यूटर को चालू (Boot) करते समय हार्डवेयर की जांच (POST - Power On Self Test) करता है।" },
+            { t: "URL (Uniform Resource Locator)", d: "यह इंटरनेट पर किसी भी वेबसाइट या रिसोर्स का पता (Address) होता है। जैसे: https://www.google.com" },
+            { t: "IP Address", d: "यह नेटवर्क से जुड़े प्रत्येक डिवाइस की एक अद्वितीय संख्यात्मक पहचान है। उदा: 192.168.1.1 (IPv4)।" },
+            { t: "HTML (HyperText Markup Language)", d: "यह वेब पेज बनाने की मानक भाषा है। इसका उपयोग वेब पेज के ढांचे (Structure) को तैयार करने में होता है।" },
+            { t: "HTTP vs HTTPS", d: "HTTP डेटा ट्रांसफर प्रोटोकॉल है। HTTPS (Secure) में डेटा एन्क्रिप्टेड होता है, जिससे यह सुरक्षित होता है। बैंकिंग साइट्स इसका उपयोग करती हैं।" },
+            { t: "Firewall", d: "यह नेटवर्क सुरक्षा प्रणाली है जो अनधिकृत एक्सेस को रोकती है। यह हार्डवेयर या सॉफ्टवेयर दोनों रूप में हो सकती है।" },
+            { t: "Virus (वायरस)", d: "यह एक द्वेषपूर्ण प्रोग्राम है जो अपनी कॉपी बनाता है और कंप्यूटर फाइलों को नुकसान पहुंचाता है। इसे सक्रिय होने के लिए यूजर की क्रिया (File open) की जरूरत होती है।" },
+            { t: "Phishing (फिशिंग)", d: "यह एक साइबर अपराध है जिसमें ईमेल या लिंक के जरिए नकली बैंक/संस्था बनकर यूजर से पासवर्ड या क्रेडिट कार्ड जानकारी चुराई जाती है।" },
+            { t: "Supercomputer", d: "ये सबसे तेज़ और शक्तिशाली कंप्यूटर होते हैं। इनका उपयोग मौसम भविष्यवाणी, वैज्ञानिक अनुसंधान और परमाणु सिमुलेशन में होता है। भारत का पहला: PARAM 8000." },
+            { t: "Open Source Software", d: "वह सॉफ्टवेयर जिसका सोर्स कोड सभी के लिए मुफ्त उपलब्ध होता है और जिसे कोई भी मॉडिफाई कर सकता है। उदा: Linux, Android." },
+            { t: "Input Devices", d: "वे डिवाइस जिनसे हम कंप्यूटर को निर्देश देते हैं। उदा: कीबोर्ड, माउस, स्कैनर, माइक्रोफोन, जॉयस्टिक।" },
+            { t: "Output Devices", d: "वे डिवाइस जो प्रोसेसिंग के बाद परिणाम दिखाते हैं। उदा: मॉनिटर, प्रिंटर, स्पीकर, प्लॉटर।" },
+            { t: "LAN (Local Area Network)", d: "यह एक छोटे भौगोलिक क्षेत्र (जैसे एक बिल्डिंग या ऑफिस) में कंप्यूटरों को जोड़ता है। इसकी स्पीड अधिक होती है।" },
+            { t: "WAN (Wide Area Network)", d: "यह विस्तृत क्षेत्र (देश या महाद्वीप) को कवर करता है। इंटरनेट दुनिया का सबसे बड़ा WAN है।" },
+            { t: "Cloud Computing", d: "इंटरनेट पर डेटा स्टोर और प्रोसेस करना, न कि लोकल हार्ड ड्राइव पर। उदा: Google Drive, AWS." },
+            { t: "Algorithm", d: "किसी समस्या को सुलझाने के लिए चरण-दर-चरण (Step-by-step) निर्देशों का समूह एल्गोरिद्म कहलाता है।" },
+            { t: "Binary Number System", d: "कंप्यूटर केवल बाइनरी भाषा (0 और 1) समझता है। इसे 'Base-2' सिस्टम भी कहते हैं।" },
+            { t: "Modem (Modulator-Demodulator)", d: "यह डिजिटल सिग्नल को एनालॉग (टेलीफोन लाइन के लिए) और एनालॉग को डिजिटल में बदलता है ताकि इंटरनेट चल सके।" },
+            { t: "SSD (Solid State Drive)", d: "यह हार्ड डिस्क (HDD) का आधुनिक रूप है। इसमें कोई घूमने वाला पार्ट नहीं होता, इसलिए यह HDD से बहुत तेज होती है।" },
+            { t: "GUI (Graphical User Interface)", d: "यह इंटरफेस यूजर को आइकन, मेनू और विंडो के माध्यम से कंप्यूटर से इंटरैक्ट करने देता है (जैसे Windows), न कि कमांड लिखकर।" },
+            { t: "Spam", d: "अवांछित (Unwanted) ईमेल जो थोक में भेजे जाते हैं, उन्हें स्पैम या जंक मेल कहते हैं।" },
+            { t: "Shortcut Keys", d: "Ctrl+C (Copy), Ctrl+V (Paste), Ctrl+X (Cut), Ctrl+Z (Undo), Alt+Tab (Switch Windows)।" },
+            { t: "Recycle Bin", d: "डिलीट की गई फाइलें अस्थायी रूप से यहाँ स्टोर होती हैं। यहाँ से उन्हें रिस्टोर किया जा सकता है।" },
+            { t: "Device Driver", d: "यह एक सॉफ्टवेयर है जो ऑपरेटिंग सिस्टम को किसी हार्डवेयर (जैसे प्रिंटर) के साथ कम्युनिकेट करने में मदद करता है।" },
+            { t: "Unicode", d: "यह एक करैक्टर कोडिंग स्टैंडर्ड है जो दुनिया की सभी भाषाओं (हिंदी, चीनी आदि) के अक्षरों को एक यूनिक कोड देता है।" },
+            { t: "Booting", d: "कंप्यूटर को स्टार्ट करने की प्रक्रिया। कोल्ड बूटिंग (पावर ऑन करना) और वार्म बूटिंग (रिस्टार्ट करना)।" },
+            { t: "Search Engine", d: "वेबसाइट जो जानकारी खोजने में मदद करती है। उदा: Google, Bing, Yahoo. यह ब्राउज़र से अलग है।" },
+            { t: "Database (DBMS)", d: "डेटा को व्यवस्थित तरीके से स्टोर करने वाला सिस्टम ताकि उसे आसानी से एक्सेस और अपडेट किया जा सके। उदा: Oracle, SQL." },
+            { t: "IoT (Internet of Things)", d: "दैनिक वस्तुओं (जैसे फ्रिज, घड़ी, बल्ब) को इंटरनेट से जोड़ना ताकि वे डेटा भेज और प्राप्त कर सकें।" },
+            { t: "Big Data", d: "डेटा की इतनी विशाल और जटिल मात्रा जिसे पारंपरिक सॉफ्टवेयर प्रोसेस नहीं कर सकते। इसका विश्लेषण बिज़नेस डिसीजन में होता है।" },
+            { t: "VPN (Virtual Private Network)", d: "यह पब्लिक इंटरनेट पर एक सुरक्षित और एन्क्रिप्टेड कनेक्शन बनाता है, जिससे यूजर की पहचान छिपी रहती है।" },
+            { t: "Extension", d: "फाइल के प्रकार की पहचान। .docx (Word), .xlsx (Excel), .jpg (Image), .pdf (Document), .exe (Program)।" },
+            { t: "Mainframe Computer", d: "ये बड़े आकार के कंप्यूटर होते हैं जो हजारों यूज़र्स को एक साथ सेवा दे सकते हैं। इनका उपयोग बैंक और रेलवे में होता है।" },
+            { t: "Cookies", d: "वेबसाइट द्वारा आपके ब्राउज़र में सेव की गई छोटी टेक्स्ट फाइलें जो आपकी प्राथमिकताएं और लॉगिन स्थिति याद रखती हैं।" },
+            { t: "DNS (Domain Name System)", d: "यह 'फोनबुक' की तरह है जो वेबसाइट के नाम (google.com) को IP एड्रेस में बदलता है।" },
+            { t: "Barcode Reader", d: "एक इनपुट डिवाइस जो उत्पादों पर छपी काली-सफेद लाइनों को स्कैन करके उत्पाद की जानकारी कंप्यूटर में डालता है।" },
+            { t: "Control Panel", d: "विंडोज का वह भाग जहाँ से सिस्टम की सेटिंग्स (माउस, डिस्प्ले, नेटवर्क) को बदला जा सकता है।" },
+            { t: "Malware", d: "यह 'Malicious Software' का संक्षिप्त रूप है। इसमें वायरस, वॉर्म, ट्रोजन, स्पाईवेयर आदि शामिल हैं।" },
+            { t: "Encryption", d: "डेटा को एक कोड में बदलना ताकि केवल अधिकृत व्यक्ति ही उसे पढ़ सके। यह डेटा सुरक्षा के लिए महत्वपूर्ण है।" },
+            { t: "Artificial Intelligence (AI)", d: "मशीनों द्वारा इंसानी बुद्धिमत्ता (सीखना, तर्क करना, समस्या सुलझाना) की नकल करना।" }
+        ];
+
+        const studyContentDiv = document.getElementById("study-content");
+        studyTopics.forEach((item, index) => {
+            const div = document.createElement("div");
+            div.className = "qa-box";
+            div.innerHTML = `<span class="qa-num">${index + 1}. ${item.t}:</span> ${item.d}`;
+            studyContentDiv.appendChild(div);
+        });
+
+
+        // --- 2. QUIZ DATA BASE (FULL 10 QUIZZES) ---
+        const allQuizzes = [
+            // QUIZ 1: Introduction & History
+            [
+                { q: "कंप्यूटर में जाने वाले डेटा (Data) को क्या कहते हैं?", options: ["आउटपुट", "इनपुट", "एल्गोरिद्म", "कैलकुलेशन"], ans: 1, exp: "कंप्यूटर को जो निर्देश या आंकड़े दिए जाते हैं, उन्हें 'इनपुट' (Input) कहते हैं। उदाहरण के लिए, कीबोर्ड से टाइपिंग या माउस क्लिक। सीपीयू इसे प्रोसेस करके 'आउटपुट' देता है।" },
+                { q: "भारत में निर्मित प्रथम सुपर कंप्यूटर का क्या नाम है?", options: ["आर्यभट्ट", "सिद्धार्थ", "बुद्ध", "परम 8000"], ans: 3, exp: "भारत का पहला सुपर कंप्यूटर 'PARAM 8000' है। इसका निर्माण 1991 में C-DAC पुणे द्वारा किया गया था। विजय पी. भाटकर को भारतीय सुपर कंप्यूटिंग का जनक माना जाता है।" },
+                { q: "CPU का वह भाग जो अन्य सभी कंपोनेंट्स की गतिविधियों को कॉर्डिनेट करता है?", options: ["मदरबोर्ड", "ALU", "कंट्रोल यूनिट (CU)", "Register"], ans: 2, exp: "कंट्रोल यूनिट (CU) कंप्यूटर के 'ट्रैफिक पुलिस' की तरह है। यह मेमोरी से निर्देश लेता है, उन्हें डिकोड करता है और ALU तथा अन्य डिवाइस को बताता है कि क्या करना है।" },
+                { q: "निम्न में से कौन नॉन-वोलाटाइल मेमोरी है?", options: ["RAM", "ROM", "Cache", "Register"], ans: 1, exp: "ROM (Read Only Memory) नॉन-वोलाटाइल है, यानी बिजली जाने पर भी इसका डेटा सुरक्षित रहता है। इसमें कंप्यूटर को स्टार्ट करने वाले निर्देश (BIOS) होते हैं।" },
+                { q: "WWW के आविष्कारक कौन हैं?", options: ["बिल गेट्स", "टिम बर्नर्स ली", "विनोद धाम", "लैरी पेज"], ans: 1, exp: "टिम बर्नर्स ली ने 1989 में वर्ल्ड वाइड वेब (WWW) का आविष्कार किया। यह इंटरनेट पर डॉक्यूमेंट्स को हाइपरलिंक के माध्यम से जोड़ने की प्रणाली है।" }
+            ],
+            // QUIZ 2: Basics & Hardware
+            [
+                { q: "IC चिप्स आमतौर पर किस धातु की बनी होती हैं?", options: ["लेड", "क्रोमियम", "सिलिकॉन", "सोना"], ans: 2, exp: "IC (Integrated Circuit) चिप्स 'सिलिकॉन' (Silicon) की बनी होती हैं जो एक अर्धचालक (Semiconductor) है। इसी कारण आईटी हब को 'सिलिकॉन वैली' कहा जाता है।" },
+                { q: "URL में 'HTTP' का पूर्ण रूप क्या है?", options: ["Hyper Text Transfer Protocol", "Higher Text Transfer Protocol", "Hyper Text Typing Protocol", "None"], ans: 0, exp: "HTTP (Hyper Text Transfer Protocol) एक नियम है जो वेब ब्राउज़र और सर्वर के बीच डेटा भेजने में मदद करता है। HTTPS इसका सुरक्षित संस्करण है।" },
+                { q: "मॉनिटर (Monitor) किस प्रकार का डिवाइस है?", options: ["इनपुट", "स्टोरेज", "आउटपुट", "प्रोसेसिंग"], ans: 2, exp: "मॉनिटर एक आउटपुट डिवाइस है, जिसे VDU (Visual Display Unit) भी कहते हैं। यह कंप्यूटर की जानकारी को स्क्रीन पर 'सॉफ्ट कॉपी' के रूप में दिखाता है।" },
+                { q: "1 किलोबाइट (1 KB) कितने बाइट के बराबर है?", options: ["1000", "1024", "10000", "512"], ans: 1, exp: "कंप्यूटर बाइनरी सिस्टम (2 की घात) पर चलता है। 1 KB = 1024 बाइट्स। इसी तरह 1 MB = 1024 KB और 1 GB = 1024 MB होता है।" },
+                { q: "इनमें से कौन ऑपरेटिंग सिस्टम नहीं है?", options: ["Windows", "Linux", "Oracle", "DOS"], ans: 2, exp: "Oracle एक RDBMS (डेटाबेस मैनेजमेंट सिस्टम) है। जबकि Windows, Linux और DOS ऑपरेटिंग सिस्टम हैं जो कंप्यूटर को चलाने में मदद करते हैं।" }
+            ],
+            // QUIZ 3: Abbreviations & Dates
+            [
+                { q: "कंप्यूटर साक्षरता दिवस कब मनाया जाता है?", options: ["1 दिसंबर", "2 दिसंबर", "5 सितंबर", "22 दिसंबर"], ans: 1, exp: "प्रतिवर्ष 2 दिसंबर को विश्व कंप्यूटर साक्षरता दिवस मनाया जाता है। इसका उद्देश्य तकनीक के प्रति जागरूकता फैलाना है। 1 दिसंबर को एड्स दिवस होता है।" },
+                { q: "ईमेल (E-mail) का जनक किसे माना जाता है?", options: ["बिल गेट्स", "मार्क जुकरबर्ग", "रे टॉमलिंसन", "चार्ल्स बैबेज"], ans: 2, exp: "रे टॉमलिंसन (Ray Tomlinson) ने 1971 में पहला ईमेल भेजा और '@' सिंबल का चुनाव किया। भारत में सबीर भाटिया (Hotmail) का नाम भी प्रसिद्ध है।" },
+                { q: "PDF का पूरा नाम क्या है?", options: ["Portable Document File", "Portable Document Format", "Public Document Format", "Primary Data File"], ans: 1, exp: "PDF (Portable Document Format) को Adobe ने बनाया है। इसका मुख्य लाभ यह है कि यह किसी भी डिवाइस पर एक जैसा दिखता है, चाहे ऑपरेटिंग सिस्टम कोई भी हो।" },
+                { q: "Wi-Fi का पूर्ण रूप क्या है?", options: ["Wireless Fidelity", "Wireless Find", "Wired Fidelity", "Wireless Fix"], ans: 0, exp: "Wi-Fi का अर्थ 'Wireless Fidelity' है। यह रेडियो तरंगों का उपयोग करके हाई-स्पीड इंटरनेट और नेटवर्क कनेक्शन प्रदान करने की तकनीक है।" },
+                { q: "GUI का पूरा नाम क्या है?", options: ["Graph Use Interface", "Graphical User Interface", "Global User Internet", "Graphical Unit Interface"], ans: 1, exp: "GUI (Graphical User Interface) में यूजर माउस और आइकॉन का उपयोग करता है (जैसे विंडोज में)। पुराने समय में CUI (Character User Interface) होता था जहाँ कमांड टाइप करनी पड़ती थी।" }
+            ],
+            // QUIZ 4: Internet & Networking (UPDATED)
+            [
+                { q: "OSI मॉडल में कितनी लेयर्स (Layers) होती हैं?", options: ["5", "6", "7", "4"], ans: 2, exp: "OSI (Open Systems Interconnection) मॉडल में 7 लेयर्स होती हैं। ये हैं: Physical, Data Link, Network, Transport, Session, Presentation, और Application लेयर।" },
+                { q: "जंक ईमेल (Junk Email) को और किस नाम से जाना जाता है?", options: ["Spoof", "Spool", "Sniffer", "Spam"], ans: 3, exp: "जंक ईमेल को 'Spam' कहा जाता है। ये अवांछित ईमेल होते हैं जो विज्ञापन या धोखाधड़ी के उद्देश्य से बड़ी संख्या में लोगों को भेजे जाते हैं।" },
+                { q: "IP Address (v4) कितने बिट्स का होता है?", options: ["16 बिट्स", "32 बिट्स", "64 बिट्स", "128 बिट्स"], ans: 1, exp: "IPv4 एड्रेस 32 बिट्स का होता है (जैसे 192.168.1.1)। जबकि नया IPv6 एड्रेस 128 बिट्स का होता है क्योंकि इंटरनेट डिवाइसेस की संख्या बहुत बढ़ गई है।" },
+                { q: "वेबसाइट के पहले पेज को क्या कहते हैं?", options: ["Main Page", "Home Page", "Design Page", "First Page"], ans: 1, exp: "किसी भी वेबसाइट के मुख्य या पहले पेज को 'Home Page' कहा जाता है। यहीं से वेबसाइट के अन्य भागों तक जाने के लिए लिंक्स मिलते हैं।" },
+                { q: "DNS का मुख्य कार्य क्या है?", options: ["डेटा एन्क्रिप्शन", "वायरस चेक करना", "डोमेन नेम को IP में बदलना", "फाइल सेव करना"], ans: 2, exp: "DNS (Domain Name System) एक फोनबुक की तरह है। यह इंसानों द्वारा याद रखने योग्य नाम (जैसे google.com) को कंप्यूटर द्वारा समझने योग्य IP एड्रेस में बदलता है।" }
+            ],
+            // QUIZ 5: Software & Operating Systems (UPDATED)
+            [
+                { q: "कंप्यूटर रीस्टार्ट (Restart) करने की प्रक्रिया क्या कहलाती है?", options: ["Cold Booting", "Warm Booting", "Shut down", "Logging off"], ans: 1, exp: "पहले से चल रहे कंप्यूटर को रीस्टार्ट करना 'Warm Booting' कहलाता है। जबकि बंद पड़े कंप्यूटर को पावर बटन से चालू करना 'Cold Booting' कहलाता है।" },
+                { q: "Android क्या है?", options: ["एप्लीकेशन सॉफ्टवेयर", "मोबाइल ऑपरेटिंग सिस्टम", "प्रोग्रामिंग भाषा", "हार्डवेयर"], ans: 1, exp: "Android एक मोबाइल ऑपरेटिंग सिस्टम है जिसे Google ने विकसित किया है। यह Linux कर्नल पर आधारित है और ओपन सोर्स है।" },
+                { q: "सॉफ्टवेयर में त्रुटि (Error) को क्या कहा जाता है?", options: ["Bug", "Debug", "Cursor", "Virus"], ans: 0, exp: "सॉफ्टवेयर कोड में किसी गलती या त्रुटि को 'Bug' कहा जाता है। उस गलती को खोजने और सुधारने की प्रक्रिया को 'Debugging' कहते हैं।" },
+                { q: "इनमें से कौन सा ओपन सोर्स सॉफ्टवेयर है?", options: ["MS Word", "Windows 10", "Mozilla Firefox", "Adobe Photoshop"], ans: 2, exp: "Mozilla Firefox एक ओपन सोर्स वेब ब्राउज़र है। इसका कोड फ्री में उपलब्ध है। बाकी तीनों (MS Word, Windows, Photoshop) प्रोपराइटी (Proprietary) या पेड सॉफ्टवेयर हैं।" },
+                { q: "कंप्यूटर और यूजर के बीच इंटरफेस का काम कौन करता है?", options: ["CPU", "Operating System", "RAM", "Modem"], ans: 1, exp: "ऑपरेटिंग सिस्टम (OS) यूजर और हार्डवेयर के बीच की कड़ी है। यह संसाधनों का प्रबंधन करता है। बिना OS के कंप्यूटर एक खाली डिब्बे जैसा है।" }
+            ],
+            // QUIZ 6: Memory & Storage (UPDATED)
+            [
+                { q: "सबसे तेज़ मेमोरी (Fastest Memory) कौन सी होती है?", options: ["Hard Disk", "RAM", "Cache Memory", "DVD"], ans: 2, exp: "दिए गए विकल्पों में 'Cache Memory' सबसे तेज़ है। यह CPU के बहुत करीब होती है। पदानुक्रम में: Registers > Cache > RAM > Hard Disk." },
+                { q: "एक बाइट (Byte) में कितने बिट्स होते हैं?", options: ["4", "8", "16", "32"], ans: 1, exp: "1 बाइट में 8 बिट्स होते हैं। 4 बिट्स के समूह को 'निबल' (Nibble) कहा जाता है। बिट (0 या 1) डेटा की सबसे छोटी इकाई है।" },
+                { q: "CD-ROM का पूरा नाम क्या है?", options: ["Compact Disc Read Only Memory", "Compact Data Read Only Memory", "Computer Disc Read Only Memory", "Compact Disc Random Memory"], ans: 0, exp: "CD-ROM का अर्थ Compact Disc Read Only Memory है। इसमें डेटा लेजर तकनीक से पढ़ा जाता है। सामान्य सीडी की क्षमता 700 MB होती है।" },
+                { q: "फ्लैश मेमोरी (Flash Memory) का उदाहरण है?", options: ["Hard Disk", "Pen Drive", "CD", "Magnetic Tape"], ans: 1, exp: "पेन ड्राइव (Pen Drive) और मेमोरी कार्ड फ्लैश मेमोरी के उदाहरण हैं। यह EEPROM का एक रूप है जिसे आसानी से इरेज और रीप्रोग्राम किया जा सकता है।" },
+                { q: "हार्ड डिस्क की स्पीड किसमें मापी जाती है?", options: ["MBps", "GBps", "RPM", "GHz"], ans: 2, exp: "हार्ड डिस्क की रोटेशन स्पीड को RPM (Revolutions Per Minute) में मापा जाता है। सामान्यतः यह 5400 या 7200 RPM होती है। जितनी ज्यादा RPM, उतनी तेज डिस्क।" }
+            ],
+            // QUIZ 7: Cyber Security (UPDATED)
+            [
+                { q: "नेटवर्क सुरक्षा में 'Firewall' का क्या उपयोग है?", options: ["आग बुझाना", "अनाधिकृत एक्सेस रोकना", "डेटा सेव करना", "वायरस बनाना"], ans: 1, exp: "Firewall एक सुरक्षा प्रणाली है जो इनकमिंग और आउटगोइंग नेटवर्क ट्रैफिक को मॉनिटर करती है और अनाधिकृत (Unauthorized) एक्सेस को रोकती है।" },
+                { q: "वह वायरस जो खुद को अन्य फाइलों से जोड़ता है?", options: ["Worm", "Trojan", "Parasitic Virus", "Macro Virus"], ans: 2, exp: "परजीवी वायरस (Parasitic Virus) या फाइल इन्फेक्टर, खुद को निष्पादन योग्य (.exe) फाइलों के साथ जोड़ लेता है। वॉर्म (Worm) बिना किसी फाइल के नेटवर्क पर खुद फैलता है।" },
+                { q: "की-लॉगर (Keylogger) क्या है?", options: ["एंटीवायरस", "स्पाईवेयर", "हार्डवेयर लॉक", "कीबोर्ड ब्रांड"], ans: 1, exp: "Keylogger एक प्रकार का स्पाईवेयर (जासूसी सॉफ्टवेयर) है जो यूजर द्वारा कीबोर्ड पर दबाए गए हर बटन को रिकॉर्ड करता है, जिससे पासवर्ड चोरी हो सकते हैं।" },
+                { q: "'https' में 's' का क्या अर्थ है?", options: ["Simple", "Secure", "System", "Speed"], ans: 1, exp: "HTTPS में 's' का अर्थ 'Secure' है। यह SSL/TLS प्रोटोकॉल का उपयोग करके डेटा को एन्क्रिप्ट करता है, जिससे हैकर्स डेटा नहीं पढ़ सकते।" },
+                { q: "IT Act 2000 किस क्षेत्र से संबंधित है?", options: ["आयकर", "साइबर अपराध", "कंपनी नियम", "शिक्षा"], ans: 1, exp: "सूचना प्रौद्योगिकी अधिनियम (IT Act) 2000 भारत में साइबर अपराधों और इलेक्ट्रॉनिक कॉमर्स को नियंत्रित करने वाला प्राथमिक कानून है।" }
+            ],
+            // QUIZ 8: Microsoft Office & Shortcuts (UPDATED)
+            [
+                { q: "MS Word में 'Cut' करने की शॉर्टकट की क्या है?", options: ["Ctrl + C", "Ctrl + X", "Ctrl + V", "Ctrl + Z"], ans: 1, exp: "Cut के लिए Ctrl + X, Copy के लिए Ctrl + C, और Paste के लिए Ctrl + V का उपयोग होता है। Ctrl + Z का उपयोग Undo (पीछे जाने) के लिए होता है।" },
+                { q: "MS Excel में फार्मूले की शुरुआत किस चिह्न से होती है?", options: ["#", "@", "=", "+"], ans: 2, exp: "Excel में किसी भी फॉर्मूले को लिखने से पहले '=' (बराबर) का चिह्न लगाना अनिवार्य है, अन्यथा एक्सेल उसे टेक्स्ट मान लेगा।" },
+                { q: "PowerPoint में स्लाइड शो शुरू करने के लिए कौन सी की दबाते हैं?", options: ["F1", "F5", "F7", "F12"], ans: 1, exp: "शुरुआत से स्लाइड शो चलाने के लिए F5 दबाते हैं। यदि आप वर्तमान स्लाइड से शो चलाना चाहते हैं, तो Shift + F5 दबाएं।" },
+                { q: "MS Word में स्पेलिंग चेक (Spelling Check) के लिए शॉर्टकट की है?", options: ["F7", "F5", "F2", "Alt+S"], ans: 0, exp: "MS Word में F7 की दबाने पर स्पेलिंग और ग्रामर चेक का डायलॉग बॉक्स खुलता है। F2 का उपयोग फाइल रिनेम करने के लिए होता है।" },
+                { q: "पोर्ट्रेट (Portrait) और लैंडस्केप (Landscape) क्या हैं?", options: ["पेज ओरिएंटेशन", "पेपर साइज", "पेज मार्जिन", "फॉन्ट स्टाइल"], ans: 0, exp: "ये दोनों 'Page Orientation' के प्रकार हैं। पोर्ट्रेट में पेज सीधा (ऊंचाई ज्यादा) होता है, जबकि लैंडस्केप में पेज क्षैतिज (चौड़ाई ज्यादा) होता है।" }
+            ],
+            // QUIZ 9: Input/Output & Ports (UPDATED)
+            [
+                { q: "MICR का प्रयोग मुख्य रूप से कहाँ होता है?", options: ["अस्पताल में", "बैंक में", "रेलवे में", "स्कूल में"], ans: 1, exp: "MICR (Magnetic Ink Character Recognition) का उपयोग बैंकों में चेक को तेजी से प्रोसेस करने के लिए होता है। यह चेक के नीचे लिखे विशेष चुंबकीय कोड को पढ़ता है।" },
+                { q: "इनमें से कौन सा इंपैक्ट प्रिंटर (Impact Printer) है?", options: ["लेजर प्रिंटर", "इंकजेट प्रिंटर", "डॉट मैट्रिक्स प्रिंटर", "थर्मल प्रिंटर"], ans: 2, exp: "डॉट मैट्रिक्स प्रिंटर एक इंपैक्ट प्रिंटर है। इसमें पिन और रिबन का भौतिक संपर्क कागज से होता है, इसलिए यह शोर करता है। लेजर और इंकजेट नॉन-इंपैक्ट हैं।" },
+                { q: "कौन सा पोर्ट हाई क्वालिटी ऑडियो और वीडियो दोनों भेज सकता है?", options: ["VGA", "HDMI", "USB", "PS/2"], ans: 1, exp: "HDMI (High-Definition Multimedia Interface) पोर्ट ऑडियो और वीडियो दोनों को उच्च गुणवत्ता में एक ही केबल से ट्रांसमिट कर सकता है। VGA केवल वीडियो भेजता है।" },
+                { q: "जॉयस्टिक (Joystick) का प्राथमिक उपयोग क्या है?", options: ["टेक्स्ट टाइप करना", "ड्राइंग बनाना", "वीडियो गेम खेलना", "साउंड रिकॉर्ड करना"], ans: 2, exp: "जॉयस्टिक एक इनपुट डिवाइस है जिसका उपयोग मुख्य रूप से कंप्यूटर वीडियो गेम्स में कर्सर या ऑब्जेक्ट की मूवमेंट को कंट्रोल करने के लिए किया जाता है।" },
+                { q: "डेटा को डिजिटल से एनालॉग में कौन बदलता है?", options: ["Router", "Modem", "Switch", "Hub"], ans: 1, exp: "Modem (Modulator-Demodulator) का काम डिजिटल सिग्नल (कंप्यूटर का) को एनालॉग (फोन लाइन का) में बदलना और इसके विपरीत करना है।" }
+            ],
+            // QUIZ 10: Advanced Tech & File Ext (UPDATED)
+            [
+                { q: "Notepad फाइल का डिफॉल्ट एक्सटेंशन क्या होता है?", options: [".doc", ".txt", ".rtf", ".pdf"], ans: 1, exp: "Notepad एक साधारण टेक्स्ट एडिटर है और इसकी फाइलों का एक्सटेंशन '.txt' होता है। WordPad का '.rtf' और MS Word का '.docx' होता है।" },
+                { q: "कंप्यूटर में डेटा की सबसे छोटी इकाई क्या है?", options: ["Bit", "Byte", "File", "Record"], ans: 0, exp: "Bit (Binary Digit) डेटा की सबसे छोटी इकाई है। यह 0 या 1 हो सकती है। डेटा पदानुक्रम: Bit > Byte > Field > Record > File > Database." },
+                { q: "SMPS का पूरा नाम क्या है?", options: ["Simple Mode Power Supply", "Switched Mode Power Supply", "Super Model Power Supply", "Secure Mode Power System"], ans: 1, exp: "SMPS (Switched Mode Power Supply) कंप्यूटर के विभिन्न घटकों को उनकी जरूरत के अनुसार सही वोल्टेज और करंट (DC) प्रदान करता है।" },
+                { q: "ब्लॉकचेन (Blockchain) तकनीक का संबंध किससे है?", options: ["गेमिंग", "क्रिप्टोकरेंसी", "वायरस", "मॉनिटर"], ans: 1, exp: "ब्लॉकचेन एक डिस्ट्रीब्यूटेड लेज़र तकनीक है। यह बिटकॉइन जैसी क्रिप्टोकरेंसी का आधार है। इसमें डेटा ब्लॉक की श्रृंखला में सुरक्षित रूप से स्टोर होता है जिसे बदला नहीं जा सकता।" },
+                { q: "आर्टिफिशियल इंटेलिजेंस (AI) का जनक किसे माना जाता है?", options: ["एलन ट्यूरिंग", "जॉन मैकार्थी", "चार्ल्स बैबेज", "बिल गेट्स"], ans: 1, exp: "जॉन मैकार्थी (John McCarthy) को AI का जनक माना जाता है। उन्होंने ही 1955 में 'Artificial Intelligence' शब्द गढ़ा था। एलन ट्यूरिंग को आधुनिक कंप्यूटिंग का पिता माना जाता है।" }
+            ]
+        ];
+
+        // --- VARIABLES ---
+        let currentQuizIndex = 0;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let quizData = [];
+
+        // --- DOM ELEMENTS ---
+        const quizMenu = document.getElementById("quizMenu");
+        const quizContainer = document.getElementById("quiz-container");
+        const questionEl = document.getElementById("question");
+        const optionsEl = document.getElementById("options");
+        const explanationBox = document.getElementById("explanation");
+        const explanationText = document.getElementById("explanation-text");
+        const nextBtn = document.getElementById("nextBtn");
+        const scoreEl = document.getElementById("score");
+        const quizTitleEl = document.getElementById("quiz-title");
+        const qCountEl = document.getElementById("question-count");
+        const resultArea = document.getElementById("result-area");
+        const finalScoreEl = document.getElementById("final-score");
+        const feedbackMsg = document.getElementById("feedback-msg");
+
+        // --- INITIALIZATION ---
+        function init() {
+            // Create Quiz Buttons
+            allQuizzes.forEach((quiz, index) => {
+                const btn = document.createElement("button");
+                btn.className = "quiz-btn";
+                btn.innerText = `Quiz ${index + 1}`;
+                btn.onclick = () => startQuiz(index);
+                quizMenu.appendChild(btn);
+            });
+        }
+
+        // --- START QUIZ ---
+        function startQuiz(index) {
+            currentQuizIndex = index;
+            quizData = allQuizzes[index];
+            currentQuestionIndex = 0;
+            score = 0;
+
+            // UI Updates
+            quizContainer.style.display = "block";
+            resultArea.style.display = "none";
+            document.querySelectorAll(".quiz-btn").forEach(b => b.classList.remove("active"));
+            quizMenu.children[index].classList.add("active");
+            
+            // Scroll to quiz area
+            quizContainer.scrollIntoView({ behavior: 'smooth' });
+
+            loadQuestion();
+        }
+
+        // --- LOAD QUESTION ---
+        function loadQuestion() {
+            const currentQ = quizData[currentQuestionIndex];
+            
+            // Update Headers
+            quizTitleEl.innerText = `Quiz ${currentQuizIndex + 1}`;
+            qCountEl.innerText = `Question ${currentQuestionIndex + 1} / 5`;
+            scoreEl.innerText = score;
+
+            // Content
+            questionEl.innerText = currentQ.q;
+            optionsEl.innerHTML = "";
+            explanationBox.style.display = "none";
+            nextBtn.style.display = "none";
+
+            // Create Options
+            currentQ.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        // --- CHECK ANSWER ---
+        function checkAnswer(selectedIndex, btnElement) {
+            const currentQ = quizData[currentQuestionIndex];
+            const allOptions = optionsEl.children;
+
+            // Disable all buttons
+            for (let btn of allOptions) {
+                btn.disabled = true;
+                btn.style.cursor = "default";
+            }
+
+            if (selectedIndex === currentQ.ans) {
+                // Correct Answer
+                btnElement.classList.add("correct-btn");
+                score += 2;
+                scoreEl.innerText = score;
+                // Show Next Button directly
+                nextBtn.style.display = "block";
+            } else {
+                // Wrong Answer
+                btnElement.classList.add("wrong-btn");
+                // Highlight correct answer
+                allOptions[currentQ.ans].classList.add("correct-btn");
+                
+                // Show Explanation
+                explanationText.innerText = currentQ.exp;
+                explanationBox.style.display = "block";
+                nextBtn.style.display = "block";
+            }
+        }
+
+        // --- NEXT QUESTION ---
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // --- SHOW RESULT ---
+        function showResult() {
+            quizContainer.scrollIntoView({ behavior: 'smooth' });
+            questionEl.innerText = "Quiz Completed!";
+            optionsEl.innerHTML = "";
+            explanationBox.style.display = "none";
+            nextBtn.style.display = "none";
+            qCountEl.innerText = "";
+            
+            resultArea.style.display = "block";
+            finalScoreEl.innerText = `Your Score: ${score} / 10`;
+            
+            if(score >= 8) {
+                finalScoreEl.style.color = "green";
+                feedbackMsg.innerText = "अद्भुत! आपकी तैयारी उत्कृष्ट स्तर पर है। (Excellent)";
+            } else if (score >= 6) {
+                finalScoreEl.style.color = "orange";
+                feedbackMsg.innerText = "अच्छा प्रयास! लेकिन कुछ कॉन्सेप्ट्स को दोहराने की जरूरत है। (Good)";
+            } else {
+                finalScoreEl.style.color = "red";
+                feedbackMsg.innerText = "और अभ्यास की आवश्यकता है। कृपया व्याख्याओं को ध्यान से पढ़ें। (Needs Improvement)";
+            }
+        }
+
+        // --- RESET ---
+        function resetToMenu() {
+            quizContainer.style.display = "none";
+            document.querySelectorAll(".quiz-btn").forEach(b => b.classList.remove("active"));
+            // Scroll back to top smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Run Init
+        init();
+
+    </script>
+</body>
+</html>
